@@ -1,4 +1,5 @@
 <script setup>
+// One box in a form: label, hint, and the red error message under it.
 defineProps({ label: String, hint: String, error: String })
 </script>
 

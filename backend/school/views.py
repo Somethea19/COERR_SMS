@@ -1,3 +1,9 @@
+# VIEWS: answer the requests that come from the website.
+#
+# The addresses are in urls.py, and the checks are in serializers.py.
+# Only logged-in staff can use these views (see DEFAULT_PERMISSION_CLASSES in config/settings.py).
+# Views with AllowAny work without login. Views with IsBoss are for the boss and admin only.
+
 from datetime import date
 
 from django.conf import settings
@@ -25,10 +31,12 @@ from .serializers import (
 )
 
 
+# What the website knows about the logged-in person.
 def user_data(user):
     return {'username': user.username, 'is_boss': user.is_superuser} if user.is_authenticated and user.is_staff else None
 
 
+# Reads ?intake=... from the address. Most lists need to know which intake.
 def intake_from_query(request):
     pk = request.query_params.get('intake', '')
     if not pk.isdigit():
@@ -75,12 +83,14 @@ class LogoutView(APIView):
 
 # ---- Staff ----
 
+# The intake to open first, and the money used by the school.
 class InfoView(APIView):
     def get(self, request):
         current = Intake.current()
         return Response({'current_intake': current and current.pk, 'currency': settings.CURRENCY})
 
 
+# The Register page. The rules are in RegistrationSerializer.
 class RegisterView(APIView):
     def post(self, request):
         serializer = RegistrationSerializer(data=request.data)
@@ -94,6 +104,8 @@ class StudentViewSet(mixins.UpdateModelMixin, viewsets.GenericViewSet):
     queryset = Student.objects.all()
     serializer_class = StudentSerializer
 
+    # Adds the student's step in this intake. The website uses it to choose the next button
+    # (see nextStep in frontend/src/format.js).
     def with_stage(self, student, intake):
         school_class = None
         enrollment = student.enrollments.filter(intake=intake).first()
@@ -239,6 +251,7 @@ class ReturningStudentsView(APIView):
         return Response(result)
 
 
+# Search by name, phone or student number. Used by every student search.
 def student_search(text, prefix='student__'):
     query = Q(**{f'{prefix}full_name__icontains': text}) | Q(**{f'{prefix}phone__contains': text})
     code = text.upper().removeprefix('C')
@@ -247,6 +260,7 @@ def student_search(text, prefix='student__'):
     return query
 
 
+# The student lists. Students, Levels, Test results, Payments and Classes all use this view.
 class EnrollmentViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin,
                         mixins.UpdateModelMixin, viewsets.GenericViewSet):
     queryset = Enrollment.objects.select_related('student', 'payment__received_by')
@@ -258,6 +272,7 @@ class EnrollmentViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin,
             return queryset
         params = self.request.query_params
         queryset = queryset.filter(intake=intake_from_query(self.request))
+        # Each `if` below is one filter. For example ?building=1&level=3.
         if params.get('kind') in StudentKind.values:
             queryset = queryset.filter(kind=params['kind'])
         if params.get('stage') in Enrollment.STAGES:
@@ -272,8 +287,6 @@ class EnrollmentViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin,
             queryset = queryset.filter(level=None)
         elif params.get('level', '').isdigit():
             queryset = queryset.filter(level=params['level'])
-        if params.get('order') == 'level':
-            queryset = queryset.order_by('level__order', 'level_id', 'student__full_name', 'id')
         if search := params.get('search', '').strip():
             queryset = queryset.filter(student_search(search))
         return queryset
@@ -307,6 +320,7 @@ class EnrollmentViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin,
             raise ValidationError({'detail': 'Enter the test result and level before taking payment.'})
         if enrollment.stage == 'enrolled':
             raise ValidationError({'detail': f'Already paid. Receipt {enrollment.payment.receipt_no}.'})
+        # The amount always comes from the Fee table, never from the browser.
         fee = Fee.objects.filter(building=enrollment.building_id, kind=enrollment.kind).first()
         if not fee:
             raise ValidationError({'detail': f'No {enrollment.get_kind_display().lower()} fee is set '

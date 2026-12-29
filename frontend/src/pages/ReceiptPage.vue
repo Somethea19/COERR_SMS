@@ -1,4 +1,6 @@
 <script setup>
+// RECEIPT: the page that is printed. Change the text or the order of the lines here.
+// Classes that start with "print:" are used only on paper.
 import { computed, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { api } from '../api'
@@ -25,6 +27,7 @@ onMounted(async () => {
   }
 })
 
+// The lines on the receipt. Each one is [text, value].
 const lines = computed(() => item.value && [
   ['Student number', item.value.student.code],
   ['Name', item.value.student.full_name],
@@ -41,6 +44,7 @@ const lines = computed(() => item.value && [
     <template v-if="item">
       <button class="btn mb-6 w-full print:hidden" @click="print">Print</button>
       <article class="border border-line bg-white p-6 print:border-0 print:p-0">
+        <!-- The top of the receipt, for example COERR ( C1 ). -->
         <h1 class="text-center">COERR ( {{ school.buildingName(item.building) }} )</h1>
         <p class="text-center">Receipt</p>
         <div class="mt-4 flex justify-between border-b border-ink pb-2 tabular-nums">

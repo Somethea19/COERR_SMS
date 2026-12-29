@@ -1,3 +1,6 @@
+# Adds made-up students for practice: manage.py seed_demo
+# It stops if the database already has students or intakes. Do not use it in the real database.
+
 from datetime import date, time, timedelta
 
 from django.contrib.auth import get_user_model

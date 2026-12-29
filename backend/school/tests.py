@@ -1,3 +1,8 @@
+# TESTS: check that the school's rules still work. They use their own empty database, never the real one.
+# Run them after every change, in backend/:
+#     .venv\Scripts\python manage.py test
+# If you change a rule on purpose, change its test here too.
+
 from datetime import time, timedelta
 
 from django.contrib.auth import get_user_model
@@ -184,9 +189,9 @@ class SchoolTests(APITestCase):
         self.assertEqual({c['level']: c['count'] for c in counts}, {self.level.pk: 2, high.pk: 1, None: 1})
 
         def names(**extra):
-            rows = self.client.get('/api/enrollments/', {**query, 'order': 'level', **extra}).data['results']
+            rows = self.client.get('/api/enrollments/', {**query, **extra}).data['results']
             return [r['student']['full_name'] for r in rows]
-        self.assertEqual(names(), ['Cat', 'Amy', 'Zed', 'Bob'])
+        self.assertEqual(names(), ['Amy', 'Bob', 'Cat', 'Zed'])
         self.assertEqual(names(level=self.level.pk), ['Amy', 'Zed'])
         self.assertEqual(names(level='none'), ['Cat'])
 

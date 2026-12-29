@@ -1,4 +1,6 @@
 <script setup>
+// REGISTER: add a new student to the building chosen at the top.
+// The boxes are in components/StudentFields.vue.
 import { onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { api } from '../api'
@@ -10,6 +12,7 @@ import { useSchool } from '../stores/school'
 
 const school = useSchool()
 const route = useRoute()
+// An empty form. A new box needs its name here too.
 const blank = () => ({ full_name: '', gender: '', date_of_birth: '', phone: '' })
 const form = ref(blank())
 const done = ref(null)

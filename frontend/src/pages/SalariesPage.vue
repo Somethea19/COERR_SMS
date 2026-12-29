@@ -1,4 +1,5 @@
 <script setup>
+// SALARIES: boss and admin only. Records what each teacher was paid for a month.
 import { computed, nextTick, ref, watch } from 'vue'
 import { api } from '../api'
 import ErrorNote from '../components/ErrorNote.vue'

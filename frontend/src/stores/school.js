@@ -1,3 +1,7 @@
+// SCHOOL STORE: data that many pages share: buildings, levels, fees, teachers, intakes,
+// and the building and intake chosen at the top of the page.
+// After changing one of these lists, call school.load() so every page gets the new data.
+
 import { defineStore } from 'pinia'
 import { api } from '../api'
 

@@ -1,4 +1,5 @@
 <script setup>
+// CLASSES: the timetable of the chosen building.
 import { computed, ref, watch } from 'vue'
 import { api } from '../api'
 import ClassForm from '../components/ClassForm.vue'

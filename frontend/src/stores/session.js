@@ -1,3 +1,5 @@
+// SESSION STORE: who is logged in. user.is_boss is true for the boss and admin.
+
 import { defineStore } from 'pinia'
 import { api } from '../api'
 

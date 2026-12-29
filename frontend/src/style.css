@@ -1,3 +1,5 @@
+/* STYLE: the colours and shared looks (Tailwind CSS).
+   Change a colour in @theme and it changes on every page. --color-board is the green, --color-chalk is the yellow. */
 @import 'tailwindcss';
 
 @theme {

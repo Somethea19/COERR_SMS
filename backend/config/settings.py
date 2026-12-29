@@ -1,3 +1,6 @@
+# SETTINGS for the whole backend.
+# Passwords and values that change on each computer are in .env, not here.
+
 import os
 from pathlib import Path
 
@@ -31,6 +34,7 @@ DEBUG = os.environ.get('DEBUG') == '1'
 ALLOWED_HOSTS = env_list('ALLOWED_HOSTS')
 CSRF_TRUSTED_ORIGINS = env_list('CSRF_TRUSTED_ORIGINS')
 
+# Do not remove these. 'school' is our own app.
 INSTALLED_APPS = [
     'django.contrib.admin',
     'django.contrib.auth',
@@ -100,6 +104,7 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 # Outside development, only send login cookies over HTTPS.
 SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = not DEBUG
 
+# Rules for every /api/ address.
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': ['rest_framework.authentication.SessionAuthentication'],
     # Everything is staff-only unless a view says otherwise.
@@ -110,4 +115,5 @@ REST_FRAMEWORK = {
     'DEFAULT_THROTTLE_RATES': {'login': '10/min'},
 }
 
+# Change the money in .env, for example CURRENCY=KHR.
 CURRENCY = os.environ.get('CURRENCY', 'USD')

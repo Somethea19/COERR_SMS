@@ -1,4 +1,5 @@
 <script setup>
+// SETUP: the name and fees of the chosen building, and the list of levels.
 import { reactive, ref } from 'vue'
 import { api } from '../api'
 import ErrorNote from '../components/ErrorNote.vue'

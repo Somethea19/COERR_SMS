@@ -1,3 +1,7 @@
+// A list of students that loads itself again when a filter changes (building, level, search...).
+// Used by Students, Levels, Test results, Payments and Classes. It shows 50 students on each page
+// (PAGE_SIZE in backend/config/settings.py).
+
 import { reactive, watch } from 'vue'
 import { api } from './api'
 

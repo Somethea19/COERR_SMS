@@ -3,6 +3,8 @@
 The office system: students, level tests, payments, classes, teachers and salaries. Students register at the school.
 Django and MySQL in `backend/`, Vue in `frontend/`.
 
+To change a feature or add something, read [GUIDE.md](GUIDE.md).
+
 ## First-time setup
 
 Run these in PowerShell.
@@ -55,7 +57,8 @@ show only that building. Each computer remembers its choice, and any staff membe
 When any student comes in, search for them on **Front desk** to see their next step.
 
 Add staff accounts and correct mistakes, such as a wrong payment or salary, at
-http://127.0.0.1:8000/admin/. 
+http://127.0.0.1:8000/admin/.
+
 - Office staff: tick "Staff status" only. They do not see salaries.
 - Boss and admin: tick "Staff status" and "Superuser status". They see everything.
 

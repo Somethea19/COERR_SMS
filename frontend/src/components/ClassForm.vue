@@ -1,4 +1,5 @@
 <script setup>
+// The form to add or change a class.
 import { computed, ref, watch } from 'vue'
 import { api } from '../api'
 import { clock } from '../format'
@@ -18,12 +19,14 @@ const building = computed(() => props.value?.building ?? school.buildingId)
 const hasStudents = computed(() => props.value?.student_count > 0)
 
 // Weekday lessons run every hour from 11:00 to 20:00. Weekends have two lessons, 12:30 to 17:30.
+// These must match STARTS in backend/school/models.py.
 const starts = computed(() => (form.value.days === 'weekday'
   ? Array.from({ length: 9 }, (_, i) => `${11 + i}:00`)
   : ['12:30', '15:00']))
 watch(starts, (list) => { if (!list.includes(form.value.start_time)) form.value.start_time = '' })
 
 const teachers = computed(() => school.teachers.filter((t) => t.is_active || t.id === props.value?.teacher))
+// Only a warning. Staff can still save.
 const sameLevel = computed(() => props.classes.some((c) => c.id !== props.value?.id
   && c.level === form.value.level && c.building === building.value
   && c.days === form.value.days && c.start_time.slice(0, 5) === form.value.start_time))

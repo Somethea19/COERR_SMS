@@ -1,3 +1,16 @@
+# MODELS: the database tables. Each class is one table, each field is one column.
+#
+# After you add, remove or change a field here, run in backend/:
+#     .venv\Scripts\python manage.py makemigrations
+#     .venv\Scripts\python manage.py migrate
+#
+# How the tables connect:
+#     Student -> Enrollment (one for each intake) -> Payment (one for each enrollment)
+#     An Enrollment also has a Building, a Level and a SchoolClass.
+#     Teacher -> SchoolClass, and Teacher -> SalaryPayment (one for each month)
+#
+# on_delete=PROTECT means: "do not allow deleting this while something still uses it".
+
 from datetime import datetime, time, timedelta
 
 from django.conf import settings
@@ -7,6 +20,7 @@ from django.db.models import Q
 from django.utils import timezone
 
 
+# C1, C2 and C3. Staff can rename them on the Setup page.
 class Building(models.Model):
     name = models.CharField(max_length=100, unique=True)
 
@@ -17,6 +31,7 @@ class Building(models.Model):
         return self.name
 
 
+# Pre0 to 12. Staff can add, rename and remove levels on the Setup page.
 class Level(models.Model):
     name = models.CharField(max_length=100, unique=True)
     order = models.PositiveSmallIntegerField(default=0, help_text='Lowest level first')
@@ -28,6 +43,7 @@ class Level(models.Model):
         return self.name
 
 
+# New and old students pay different fees.
 class StudentKind(models.TextChoices):
     NEW = 'new', 'New student'
     OLD = 'old', 'Old student'
@@ -66,6 +82,7 @@ class Intake(models.Model):
         return self.name
 
     @property
+    # True when today is inside the registration dates.
     def is_open(self):
         return self.registration_opens <= timezone.localdate() <= self.registration_closes
 
@@ -75,6 +92,7 @@ class Intake(models.Model):
         return cls.objects.filter(registration_opens__lte=timezone.localdate()).first()
 
 
+# The person. Their level, building and payments are in Enrollment, because these change every intake.
 class Student(models.Model):
     class Gender(models.TextChoices):
         FEMALE = 'F', 'Female'
@@ -93,14 +111,17 @@ class Student(models.Model):
         return f'{self.code} {self.full_name}'
 
     @property
+    # The student number, for example C00012. It is made from the id, so it is not saved.
     def code(self):
         return f'C{self.pk:05d}'
 
 
+# To add teacher details (address, start date...), see "Example 1" in GUIDE.md.
 class Teacher(models.Model):
     full_name = models.CharField(max_length=150)
     phone = models.CharField(max_length=20)
     date_of_birth = models.DateField(null=True, blank=True)
+    # Hidden from normal staff. See TeacherSerializer in serializers.py.
     monthly_salary = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True,
                                          validators=[MinValueValidator(0)])
     is_active = models.BooleanField(default=True, help_text='Untick when the teacher leaves the school')
@@ -119,7 +140,10 @@ class SchoolClass(models.Model):
         WEEKDAY = 'weekday', 'Mon-Fri'
         WEEKEND = 'weekend', 'Sat-Sun'
 
+    # How long one lesson is. Change the lesson length here.
     LENGTH = {Days.WEEKDAY: timedelta(hours=1), Days.WEEKEND: timedelta(hours=2, minutes=30)}
+    # The start times staff can choose.
+    # If you change these, also change `starts` in frontend/src/components/ClassForm.vue.
     STARTS = {
         Days.WEEKDAY: [time(hour) for hour in range(11, 20)],  # last lesson ends at 20:00
         Days.WEEKEND: [time(12, 30), time(15)],  # 12:30 to 17:30
@@ -132,6 +156,7 @@ class SchoolClass(models.Model):
     start_time = models.TimeField()
     teacher = models.ForeignKey(Teacher, on_delete=models.PROTECT, null=True, blank=True, related_name='classes')
     room = models.CharField(max_length=50, blank=True)
+    # Empty means there is no limit.
     max_students = models.PositiveSmallIntegerField(null=True, blank=True, validators=[MinValueValidator(1)])
 
     class Meta:
@@ -153,6 +178,8 @@ class SchoolClass(models.Model):
 class Enrollment(models.Model):
     """A student taking part in one intake, as a new or an old student."""
 
+    # The steps of a student: waiting_test -> waiting_payment -> enrolled.
+    # These are used to filter lists. The `stage` property below must follow the same rules.
     WAITING_TEST = Q(level__isnull=True)
     WAITING_PAYMENT = Q(level__isnull=False, payment__isnull=True)
     ENROLLED = Q(payment__isnull=False)
@@ -162,7 +189,9 @@ class Enrollment(models.Model):
     intake = models.ForeignKey(Intake, on_delete=models.PROTECT, related_name='enrollments')
     kind = models.CharField(max_length=3, choices=StudentKind)
     building = models.ForeignKey(Building, on_delete=models.PROTECT, related_name='enrollments')
+    # Empty until the student has a test result.
     level = models.ForeignKey(Level, on_delete=models.PROTECT, null=True, blank=True, related_name='enrollments')
+    # Empty until the office chooses a class.
     school_class = models.ForeignKey(SchoolClass, on_delete=models.PROTECT, null=True, blank=True,
                                      related_name='enrollments')
     test_score = models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True,
@@ -196,6 +225,7 @@ class Payment(models.Model):
         return self.receipt_no
 
     @property
+    # The number printed on the receipt, for example R000012.
     def receipt_no(self):
         return f'R{self.pk:06d}'
 

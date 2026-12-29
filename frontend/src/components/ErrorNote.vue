@@ -1,4 +1,5 @@
 <script setup>
+// The red error message. It shows nothing when the message is empty.
 defineProps({ message: { type: String, default: '' } })
 </script>
 

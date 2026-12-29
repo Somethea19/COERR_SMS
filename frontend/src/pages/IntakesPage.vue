@@ -1,4 +1,5 @@
 <script setup>
+// INTAKES: the dates of each six-month round, the same for all buildings.
 import { ref } from 'vue'
 import { api } from '../api'
 import ErrorNote from '../components/ErrorNote.vue'
@@ -11,6 +12,7 @@ const form = ref(null)
 const fields = ref({})
 const error = ref('')
 
+// Each line is [name in the database, text, must be filled in, hint].
 const dateFields = [
   ['registration_opens', 'Registration opens', true, 'At least six months after the last intake opened.'],
   ['registration_closes', 'Registration closes', true, ''],

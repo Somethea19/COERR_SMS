@@ -1,4 +1,6 @@
 <script setup>
+// The boxes for a student. Used by Register and by "Edit details" on the student page,
+// so a new box here appears in both. See "Example 2" in GUIDE.md.
 import FormField from './FormField.vue'
 
 const form = defineModel({ type: Object, required: true })

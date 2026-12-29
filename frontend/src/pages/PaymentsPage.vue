@@ -1,4 +1,6 @@
 <script setup>
+// PAYMENTS: old and new students are in separate lists.
+// Taking a payment for an old student first adds them to this intake, then pays.
 import { computed, nextTick, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { api } from '../api'

@@ -1,6 +1,7 @@
 <script setup>
-import { computed, nextTick, reactive, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+// STUDENTS: one list of all students in the chosen building and intake.
+import { nextTick, reactive, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { api } from '../api'
 import ErrorNote from '../components/ErrorNote.vue'
 import FormField from '../components/FormField.vue'
@@ -12,51 +13,9 @@ import { useEnrollments } from '../useEnrollments'
 
 const school = useSchool()
 const route = useRoute()
-const router = useRouter()
-const filters = reactive({ search: '', kind: '', stage: '', level: '' })
-watch(() => route.query, ({ kind = '', stage = '', level = '' }) => Object.assign(filters, { kind, stage, level }), { immediate: true })
-const list = useEnrollments(() => ({ intake: school.intakeId, building: school.buildingId, order: 'level', ...filters }))
-
-// The level is kept in the address, so Back returns to the same list.
-function chooseLevel(level) {
-  const { kind, stage } = filters
-  router.replace({ query: Object.fromEntries(Object.entries({ kind, stage, level }).filter(([, v]) => v)) })
-}
-// A search looks in every level.
-watch(() => filters.search, (text) => text && filters.level && chooseLevel(''))
-
-const counts = ref({})
-let latest = 0
-async function loadCounts() {
-  const request = ++latest
-  const { search, kind, stage } = filters
-  if (!school.intakeId) return
-  try {
-    const data = await api('enrollments/levels', { query: { intake: school.intakeId, building: school.buildingId, search, kind, stage } })
-    if (request === latest) counts.value = Object.fromEntries(data.map((c) => [c.level ?? 'none', c.count]))
-  } catch (e) {
-    if (request === latest) list.error = e.message
-  }
-}
-let timer
-watch(() => [school.intakeId, school.buildingId, filters.search, filters.kind, filters.stage], () => {
-  clearTimeout(timer)
-  timer = setTimeout(loadCounts, 200)
-}, { immediate: true })
-
-const levels = computed(() => [
-  { key: '', name: 'All levels', count: Object.values(counts.value).reduce((sum, n) => sum + n, 0) },
-  ...[{ id: 'none', name: 'No level yet' }, ...school.levels]
-    .map((l) => ({ key: String(l.id), name: l.name, count: counts.value[l.id] ?? 0 })),
-])
-const groups = computed(() => {
-  const result = []
-  for (const row of list.rows) {
-    if (result.at(-1)?.level !== row.level) result.push({ level: row.level, rows: [] })
-    result.at(-1).rows.push(row)
-  }
-  return result
-})
+const filters = reactive({ search: '', kind: '', stage: '' })
+watch(() => route.query, ({ kind = '', stage = '' }) => Object.assign(filters, { kind, stage }), { immediate: true })
+const list = useEnrollments(() => ({ intake: school.intakeId, building: school.buildingId, ...filters }))
 
 const dialog = ref(null)
 const editing = ref(null)
@@ -73,7 +32,6 @@ async function save() {
     await api(`enrollments/${id}`, { method: 'PATCH', body: { building, level, test_score: test_score === '' ? null : test_score } })
     dialog.value.close()
     list.reload()
-    loadCounts()
   } catch (e) {
     error.value = e.message
   }
@@ -96,27 +54,19 @@ async function save() {
         <option v-for="(label, key) in stages" :key="key" :value="key">{{ label }}</option>
       </select>
     </div>
-    <div class="flex flex-wrap gap-2" role="group" aria-label="Level">
-      <button
-        v-for="l in levels" :key="l.key" :aria-pressed="filters.level === l.key"
-        class="min-h-11 rounded-md border px-3"
-        :class="filters.level === l.key ? 'border-board bg-board text-white' : l.count ? 'border-line bg-white hover:border-board' : 'border-line text-quiet hover:border-board'"
-        @click="chooseLevel(l.key)"
-      ><span :class="l.count && 'font-semibold'">{{ l.name }}</span> <span class="ml-1 tabular-nums">{{ l.count }}</span></button>
-    </div>
     <ErrorNote :message="list.error" />
 
     <template v-if="list.rows.length">
-      <section v-for="g in groups" :key="g.level">
-      <h2 class="mb-2">{{ school.levelName(g.level) || 'No level yet' }}</h2>
+      <p class="text-quiet">{{ list.count }} {{ list.count === 1 ? 'student' : 'students' }}</p>
       <div class="panel overflow-x-auto">
-        <table class="table table-fixed min-w-3xl">
-          <thead><tr><th>Number</th><th>Student</th><th>Kind</th><th>Status</th><th>Paid</th><th></th></tr></thead>
+        <table class="table">
+          <thead><tr><th>Number</th><th>Student</th><th>Kind</th><th>Level</th><th>Status</th><th>Paid</th><th></th></tr></thead>
           <tbody>
-            <tr v-for="row in g.rows" :key="row.id">
+            <tr v-for="row in list.rows" :key="row.id">
               <td class="tabular-nums">{{ row.student.code }}</td>
               <td><RouterLink :to="{ name: 'student', params: { id: row.student.id } }" class="font-medium underline">{{ row.student.full_name }}</RouterLink><br /><span class="text-quiet">{{ row.student.phone }}</span></td>
               <td>{{ row.kind === 'new' ? 'New' : 'Old' }}</td>
+              <td class="whitespace-nowrap">{{ school.levelName(row.level) || '–' }}</td>
               <td :class="row.stage === 'enrolled' && 'font-medium text-board'">{{ stages[row.stage] }}</td>
               <td class="tabular-nums">
                 <template v-if="row.payment">{{ money(row.payment.total, school.currency) }}<br /><span class="text-quiet">{{ row.payment.receipt_no }}</span></template>
@@ -127,7 +77,6 @@ async function save() {
           </tbody>
         </table>
       </div>
-      </section>
     </template>
     <p v-else-if="!list.loading && !list.error" class="panel p-6 text-quiet">No students match.</p>
     <PageButtons :list="list" />

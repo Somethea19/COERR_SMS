@@ -1,4 +1,5 @@
 <script setup>
+// ONE STUDENT: details, class, and history of every intake.
 import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { api } from '../api'

@@ -1,4 +1,5 @@
 <script setup>
+// The header of every staff page: building buttons, intake, menu and Log out.
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useSchool } from '../stores/school'
@@ -11,12 +12,14 @@ const router = useRouter()
 const error = ref('')
 
 // The server also blocks salaries for everyone except the boss and admin.
+// THE MENU. Each line is [name in router.js, text on the screen]. Move a line to change the order.
 const links = [
   ['desk', 'Front desk'],
   ['register', 'Register'],
   ['test-results', 'Test results'],
   ['payments', 'Payments'],
   ['students', 'Students'],
+  ['levels', 'Levels'],
   ['classes', 'Classes'],
   ['teachers', 'Teachers'],
   ...(session.user?.is_boss ? [['salaries', 'Salaries']] : []),

@@ -1,4 +1,5 @@
 <script setup>
+// LOGIN page.
 import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import ErrorNote from '../components/ErrorNote.vue'

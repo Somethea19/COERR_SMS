@@ -1,3 +1,7 @@
+// API: the only place that talks to Django.
+// Example: await api('teachers')  or  await api('teachers', { method: 'POST', body: { ... } })
+// When Django refuses, it throws an ApiError. `message` is the text, `fields` has one message for each box.
+
 export class ApiError extends Error {
   constructor(message, status, fields = {}) {
     super(message)
@@ -9,6 +13,7 @@ export class ApiError extends Error {
 let onLoggedOut = () => {}
 export const whenLoggedOut = (callback) => { onLoggedOut = callback }
 
+// Django needs this token to accept a save. It proves the request came from our website.
 function csrfToken() {
   return document.cookie.match(/(?:^|; )csrftoken=([^;]+)/)?.[1] ?? ''
 }

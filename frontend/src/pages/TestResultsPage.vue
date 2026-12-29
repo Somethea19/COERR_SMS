@@ -1,4 +1,5 @@
 <script setup>
+// TEST RESULTS: new students waiting for a level. Saving a level moves them to Payments.
 import { reactive, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { api } from '../api'
@@ -12,6 +13,7 @@ import { useEnrollments } from '../useEnrollments'
 const school = useSchool()
 const search = ref(String(useRoute().query.search ?? ''))
 const list = useEnrollments(() => ({ intake: school.intakeId, building: school.buildingId, stage: 'waiting_test', search: search.value }))
+// What staff typed but have not saved yet, for each student.
 const drafts = reactive({})
 const saved = ref('')
 const error = ref('')

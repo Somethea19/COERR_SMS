@@ -1,4 +1,5 @@
 <script setup>
+// ONE CLASS: its students, and the paid students who still need a class.
 import { ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { api } from '../api'

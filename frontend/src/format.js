@@ -1,3 +1,5 @@
+// FORMAT: how dates, times, money and student steps are shown. Change the text here and every page follows.
+
 export function day(iso) {
   if (!iso) return 'Not set yet'
   const [y, m, d] = iso.slice(0, 10).split('-').map(Number)
@@ -17,6 +19,7 @@ export const classTime = (c) => `${dayNames[c.days]}, ${clock(c.start_time)} to 
 export const money = (amount, currency) =>
   new Intl.NumberFormat('en', { style: 'currency', currency }).format(Number(amount))
 
+// School fee + book. Django compares this with its own total before it saves a payment.
 export const feeTotal = (fee) => (Number(fee.tuition) + Number(fee.book)).toFixed(2)
 
 export const stages = {

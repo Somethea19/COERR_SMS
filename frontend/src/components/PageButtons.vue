@@ -1,4 +1,5 @@
 <script setup>
+// Previous and Next buttons for long lists.
 defineProps({ list: { type: Object, required: true } })
 </script>
 

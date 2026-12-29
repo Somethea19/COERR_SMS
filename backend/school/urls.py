@@ -1,3 +1,6 @@
+# URLS: connect each address to a view in views.py.
+# All of them start with /api/ (see config/urls.py). For example 'teachers' is /api/teachers/.
+
 from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 

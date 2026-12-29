@@ -1,4 +1,6 @@
 <script setup>
+// TEACHERS: the same list for all buildings, because a teacher can work in more than one.
+// To add a teacher detail, see "Example 1" in GUIDE.md.
 import { computed, ref, watch } from 'vue'
 import { api } from '../api'
 import ErrorNote from '../components/ErrorNote.vue'
@@ -32,6 +34,7 @@ const rows = computed(() => {
     .map((t) => ({ ...t, classes: classes.value.filter((c) => c.teacher === t.id) }))
 })
 
+// Opens the form. A new teacher detail needs its name in both lines below.
 function edit(teacher) {
   form.value = teacher
     ? { id: teacher.id, full_name: teacher.full_name, phone: teacher.phone, date_of_birth: teacher.date_of_birth ?? '', is_active: teacher.is_active }

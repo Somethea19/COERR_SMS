@@ -1,6 +1,10 @@
+// ROUTER: connects each address to a page in pages/.
+// To add a page: import it, add it to `children`, then add it to the menu in components/StaffLayout.vue.
+
 import { createRouter, createWebHistory } from 'vue-router'
 import StaffLayout from './components/StaffLayout.vue'
 import IntakesPage from './pages/IntakesPage.vue'
+import LevelsPage from './pages/LevelsPage.vue'
 import LoginPage from './pages/LoginPage.vue'
 import ClassesPage from './pages/ClassesPage.vue'
 import ClassPage from './pages/ClassPage.vue'
@@ -32,6 +36,7 @@ const router = createRouter({
         { path: 'payments', name: 'payments', component: PaymentsPage },
         { path: 'students', name: 'students', component: StudentsPage },
         { path: 'students/:id(\\d+)', name: 'student', component: StudentPage },
+        { path: 'levels', name: 'levels', component: LevelsPage },
         { path: 'classes', name: 'classes', component: ClassesPage },
         { path: 'classes/:id(\\d+)', name: 'class', component: ClassPage },
         { path: 'teachers', name: 'teachers', component: TeachersPage },
@@ -44,6 +49,7 @@ const router = createRouter({
   ],
 })
 
+// Runs before every page opens: checks login, and keeps boss pages for the boss.
 router.beforeEach(async (to) => {
   const session = useSession()
   // The first check also gives the browser the security cookie that forms need.

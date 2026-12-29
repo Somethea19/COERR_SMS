@@ -1,4 +1,6 @@
 <script setup>
+// FRONT DESK: search for a student, see their next step, and see the numbers for the building.
+// The text and button for each step come from nextStep in format.js.
 import { computed, ref, watch } from 'vue'
 import { api } from '../api'
 import ErrorNote from '../components/ErrorNote.vue'
@@ -51,6 +53,7 @@ const dates = computed(() => [
   ['New students pay', day(school.intake.new_payment_date)],
 ])
 
+// The number boxes. Each line is [text, number, page to open].
 const groups = computed(() => summary.value && [
   { title: 'New students', steps: [
     ['Waiting for test result', summary.value.new_waiting_test, { name: 'test-results' }],

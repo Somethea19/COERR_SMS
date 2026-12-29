@@ -1,3 +1,10 @@
+# SERIALIZERS: turn database rows into JSON for the website, and check what staff type in.
+#
+# - `fields = [...]` is the list of columns the website can see. A new column in models.py
+#   does not appear on the website until you add its name here.
+# - `validate...` functions are the school's rules. `raise serializers.ValidationError`
+#   stops the save and shows the message to staff.
+
 import re
 
 from django.db import transaction
@@ -9,6 +16,7 @@ from .models import (
     Building, Enrollment, Fee, Intake, Level, Payment, SalaryPayment, SchoolClass, Student, StudentKind, Teacher,
 )
 
+# New students can register once every 6 months. Change the number here.
 INTAKE_GAP_MONTHS = 6
 
 
@@ -30,6 +38,7 @@ class FeeSerializer(serializers.ModelSerializer):
         fields = ['id', 'building', 'kind', 'tuition', 'book']
 
 
+# Rules for the dates of an intake.
 class IntakeSerializer(serializers.ModelSerializer):
     class Meta:
         model = Intake
@@ -76,6 +85,7 @@ class PersonRules:
             raise serializers.ValidationError('Enter a real date of birth.')
         return value
 
+    # Phone: spaces and dashes are removed, then 8 to 15 digits are needed.
     def validate_phone(self, value):
         cleaned = re.sub(r'[\s().-]', '', value)
         if not re.fullmatch(r'\+?[0-9]{8,15}', cleaned):
@@ -97,6 +107,7 @@ class PaymentSerializer(serializers.ModelSerializer):
         fields = ['receipt_no', 'tuition', 'book', 'total', 'paid_at', 'received_by']
 
 
+# Rules for changing a student's level, building or class.
 class EnrollmentSerializer(serializers.ModelSerializer):
     """Reads every enrollment. Edits are limited to test result, level, building and class."""
 
@@ -124,6 +135,7 @@ class EnrollmentSerializer(serializers.ModelSerializer):
                 self.check_class(attrs['school_class'], level)
         return attrs
 
+    # A student can join a class only after paying, and only in the same building and level.
     def check_class(self, school_class, level):
         enrollment = self.instance
         if not hasattr(enrollment, 'payment'):
@@ -138,6 +150,7 @@ class EnrollmentSerializer(serializers.ModelSerializer):
                 raise serializers.ValidationError({'school_class': 'This class is full.'})
 
 
+# To show a new teacher detail on the website, add its name to `fields`.
 class TeacherSerializer(PersonRules, serializers.ModelSerializer):
     class Meta:
         model = Teacher
@@ -150,6 +163,7 @@ class TeacherSerializer(PersonRules, serializers.ModelSerializer):
         return fields
 
 
+# Rule: a teacher is paid once for each month.
 class SalarySerializer(serializers.ModelSerializer):
     paid_by = serializers.CharField(source='paid_by.username', read_only=True)
 
@@ -167,6 +181,7 @@ class SalarySerializer(serializers.ModelSerializer):
         return attrs
 
 
+# Rules for a class: allowed start times, no teacher or room used twice at the same time.
 class SchoolClassSerializer(serializers.ModelSerializer):
     student_count = serializers.IntegerField(read_only=True)
 
@@ -190,6 +205,7 @@ class SchoolClassSerializer(serializers.ModelSerializer):
             starts = ', '.join(f'{t:%H:%M}' for t in SchoolClass.STARTS[days])
             raise serializers.ValidationError({'start_time': f'Choose one of these start times: {starts}.'})
 
+        # Find the classes that overlap this one, then look for the same teacher or room.
         end = SchoolClass.end_of(days, start)
         same_time = [c for c in SchoolClass.objects.filter(intake=value('intake'), days=days)
                      .exclude(pk=getattr(self.instance, 'pk', None)).select_related('level', 'building')

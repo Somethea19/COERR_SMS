@@ -1,3 +1,6 @@
+# ADMIN: what the boss and admin can see and correct at /admin/.
+# A new table in models.py must be added here to appear there.
+
 from django.contrib import admin
 
 from .models import (
