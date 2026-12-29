@@ -1,0 +1,36 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Segoe UI', 'Khmer OS Siemreap', 'Leelawadee UI', system-ui, sans-serif;
+  --color-board: #1d4a3c;
+  --color-board-dark: #143529;
+  --color-board-soft: #e6efeb;
+  --color-chalk: #f2c84b;
+  --color-ink: #1b2521;
+  --color-quiet: #586660;
+  --color-line: #d5deda;
+  --color-page: #f6f8f7;
+  --color-wrong: #a8321f;
+}
+
+@layer base {
+  body { @apply bg-page text-ink antialiased; }
+  h1 { @apply text-2xl font-semibold text-balance; }
+  h2 { @apply text-lg font-semibold; }
+  button:not(:disabled), select { cursor: pointer; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-board; }
+  dialog { @apply m-auto w-full max-w-md rounded-lg p-6 text-ink; }
+  dialog::backdrop { background: rgb(20 53 41 / 0.5); }
+}
+
+@layer components {
+  .btn { @apply inline-flex min-h-10 items-center justify-center rounded-md bg-board px-4 font-medium whitespace-nowrap text-white hover:bg-board-dark disabled:opacity-50; }
+  .btn-plain { @apply inline-flex min-h-10 items-center justify-center rounded-md border border-line bg-white px-4 font-medium whitespace-nowrap hover:border-board disabled:opacity-50; }
+  .field { @apply block min-h-10 w-full rounded-md border border-line bg-white px-3 py-2; }
+  .label { @apply mb-1 block text-sm font-medium; }
+  .panel { @apply rounded-lg border border-line bg-white; }
+  .table { @apply w-full text-left; }
+  .table th { @apply border-b border-line px-4 py-2 text-sm font-medium whitespace-nowrap text-quiet; }
+  .table td { @apply border-b border-line px-4 py-3; }
+  .table tbody tr:last-child td { @apply border-b-0; }
+}
