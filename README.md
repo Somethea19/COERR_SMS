@@ -4,6 +4,8 @@ The office system: students, level tests, payments, classes, teachers and salari
 Django and MySQL in `backend/`, Vue in `frontend/`.
 
 To change a feature or add something, read [GUIDE.md](GUIDE.md).
+To put the system on the school's online server, read [DEPLOY.md](DEPLOY.md).
+To see what changed and learn from it, read [CHANGES.md](CHANGES.md).
 
 ## First-time setup
 

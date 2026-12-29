@@ -1,0 +1,31 @@
+# Caddy gives the website its https address and sends /api/ and /admin/ to Django.
+# setup.sh puts the real address in place of DOMAIN.
+DOMAIN {
+	encode gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy same-origin
+		-Server
+	}
+
+	@django path /api/* /admin /admin/*
+	handle @django {
+		reverse_proxy 127.0.0.1:8000
+	}
+
+	handle_path /static/* {
+		root * /srv/coerr/backend/staticfiles
+		file_server
+	}
+
+	handle {
+		root * /srv/coerr/frontend/dist
+		# Browsers check for a new version each time, so updates show at once.
+		@page not path /assets/*
+		header @page Cache-Control no-cache
+		try_files {path} /index.html
+		file_server
+	}
+}

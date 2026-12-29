@@ -7,9 +7,11 @@
 from datetime import date
 
 from django.conf import settings
+from django.contrib import admin
 from django.contrib.auth import authenticate, login, logout
 from django.db import transaction
 from django.db.models import Count, ProtectedError, Q, Sum
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_protect, ensure_csrf_cookie
@@ -73,6 +75,13 @@ class LoginView(APIView):
             raise ValidationError({'detail': 'Wrong username or password.'})
         login(request, user)
         return Response({'user': user_data(user)})
+
+
+def admin_login(request, extra_context=None):
+    """The login page of /admin/, with the same limit as LoginView. Django's own page has none."""
+    if request.method == 'POST' and not ScopedRateThrottle().allow_request(request, LoginView):
+        return HttpResponse('Too many tries. Wait a minute and try again.', status=429)
+    return admin.site.login(request, extra_context)
 
 
 class LogoutView(APIView):

@@ -311,6 +311,17 @@ class SchoolTests(APITestCase):
         self.assertEqual(self.client.get('/api/salaries/').status_code, 400)
         self.assertEqual(self.client.delete(f"/api/teachers/{teacher['id']}/").status_code, 400)
 
+    def test_login_tries_are_limited(self):
+        body = {'username': 'office', 'password': 'wrong'}
+        for _ in range(5):
+            self.assertEqual(self.public.post('/api/auth/login/', body, format='json').status_code, 400)
+            self.assertEqual(self.public.post('/admin/login/', body).status_code, 200)
+        # Both pages share one limit of 10 a minute. Even the right password must wait now.
+        body['password'] = 'pw-office-1'
+        self.assertEqual(self.public.post('/api/auth/login/', body, format='json').status_code, 429)
+        self.assertEqual(self.public.post('/admin/login/', body).status_code, 429)
+        self.assertEqual(self.public.get('/admin/login/').status_code, 200)
+
     def test_seed_demo_runs(self):
         Fee.objects.all().delete()
         Intake.objects.all().delete()

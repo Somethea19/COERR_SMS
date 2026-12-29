@@ -1,7 +1,8 @@
 # Guide: how to change this system
 
 Use this guide when you want to change a feature or add something new.
-To install or start the system, see [README.md](README.md).
+To install or start the system, see [README.md](README.md). To see what changed before, see [CHANGES.md](CHANGES.md).
+To put it on the online server, see [DEPLOY.md](DEPLOY.md).
 
 **Contents**
 
@@ -100,6 +101,8 @@ The data copy has students' private details. Keep it somewhere safe, and do not 
 | The school's rules and error messages | `backend/school/serializers.py` |
 | What the server answers, and taking payments | `backend/school/views.py` |
 | Password, money and time zone | `backend/.env` |
+| Login limit (tries a minute) | `DEFAULT_THROTTLE_RATES` in `backend/config/settings.py` |
+| The online server | the `deploy/` folder |
 
 Every file starts with a comment that says what it does.
 
@@ -303,7 +306,9 @@ If the page needs a new table (for example attendance), you also need:
 
 3. Open the page and try the change yourself. Try a wrong value too.
 
-4. When it works, save it: `git add .` then `git commit -m "Add teacher address"`.
+4. Write what you changed at the top of `CHANGES.md`: what, why and which files. It helps you remember.
+
+5. When it works, save it: `git add .` then `git commit -m "Add teacher address"`.
 
 If you changed a rule on purpose, its test will fail. Change the test in `backend/school/tests.py` to the new rule.
 

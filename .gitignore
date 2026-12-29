@@ -4,3 +4,7 @@ __pycache__/
 node_modules/
 dist/
 *.sql
+*.xlsx
+*.xls
+*.csv
+staticfiles/

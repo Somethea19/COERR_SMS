@@ -1,0 +1,6 @@
+[Unit]
+Description=Back up the COERR database
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /srv/coerr/deploy/backup.sh

@@ -99,10 +99,14 @@ USE_I18N = True
 USE_TZ = True
 
 STATIC_URL = 'static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'  # used on the server only, for the /admin/ page
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # Outside development, only send login cookies over HTTPS.
 SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = not DEBUG
+if not DEBUG:
+    # On the server, Caddy handles https and tells Django with this header.
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 # Rules for every /api/ address.
 REST_FRAMEWORK = {
@@ -112,6 +116,7 @@ REST_FRAMEWORK = {
     'DEFAULT_RENDERER_CLASSES': ['rest_framework.renderers.JSONRenderer'],
     'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
     'PAGE_SIZE': 50,
+    'NUM_PROXIES': None if DEBUG else 1,  # count login tries for each visitor, not for Caddy
     'DEFAULT_THROTTLE_RATES': {'login': '10/min'},
 }
 

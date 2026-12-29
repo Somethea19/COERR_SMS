@@ -1,0 +1,75 @@
+# What changed, and what you can learn from it
+
+Newest first. Each part says what changed, why, which files, and one idea to learn.
+To see the exact lines of a change, use Git: `git log` shows the list, `git show` shows the last one.
+
+## 2026-12-29: Login limit fixed
+
+**What:** after 10 login tries in a minute, the next ones must wait. This now covers `/admin/` too.
+**Why:** a test on a real Linux server showed that 12 wrong passwords in a row were all accepted as tries.
+Each Gunicorn worker counted alone, and the `/admin/` login had no limit.
+**Files:** `admin_login` in `views.py`, `config/urls.py`, `deploy/coerr.service`, `tests.py`
+**Learn:** workers do not share memory. Something can work on your computer and still fail on a server,
+so test it in the real setup.
+
+## 2026-12-29: Ready for an online server
+
+**What:** scripts that prepare a rented server, update it, and back it up every night.
+**Why:** C1, C2 and C3 are in different places and must share one system.
+**Files:** the `deploy/` folder, `DEPLOY.md`, `backend/config/settings.py`, `backend/requirements.txt`
+
+| New file in `deploy/` | Job |
+|---|---|
+| `setup.sh` | Prepares a new server. Run once |
+| `update.sh` | Puts your newest code on the server |
+| `build.sh` | Used by the two above: packages, tables, website, restart |
+| `backup.sh` | Saves the database |
+| `Caddyfile` | Settings of Caddy |
+| `coerr.service` | Keeps Django running |
+| `coerr-backup.timer` | Runs the backup every night |
+
+**Learn:** `runserver` and `npm run dev` are only for building the system on your computer.
+On a server, each part has its own job:
+
+```
+Browser  --https-->  Caddy  --/api/ and /admin/-->  Gunicorn (runs Django)  -->  MySQL
+                       |
+                       +--all other pages-->  the built Vue files in frontend/dist
+```
+
+## 2026-12-29: Comments and guide
+
+**What:** a comment at the top of the main code files, and `GUIDE.md`.
+**Why:** so you can change the system yourself.
+**Learn:** a good comment says **why**, or gives a warning. The code already says **what** it does.
+
+## 2026-12-29: Levels page
+
+**What:** Students is one simple list. Levels is its own page, with a box for each level.
+**Files:** `LevelsPage.vue` (new), `StudentsPage.vue`, `router.js`, `StaffLayout.vue`, `levels` in `views.py`
+**Learn:** a new page needs three things: a file in `pages/`, a line in `router.js`, and a line in the menu.
+
+## 2026-12-29: C1, C2 and C3 are separate
+
+**What:** the building buttons at the top. Each page shows only the chosen building.
+**Files:** `stores/school.js`, `StaffLayout.vue`, most pages, `building_from_query` in `views.py`
+**Learn:** the chosen building is kept in one place, the **store**. When it changes, every page that
+uses it changes too. `localStorage` makes each computer remember its choice.
+
+## 2026-12-29: Teachers, classes, salaries and receipts
+
+**What:** teachers with a fixed salary, classes, choosing a class, and the printed receipt.
+**Files:** `models.py`, `serializers.py`, `views.py`, and the pages with the same names
+**Learn:** salaries are hidden in **Django** (`IsBoss` and `TeacherSerializer`), not only in the menu.
+Someone can always ask the server directly, so the server must be the one to say no.
+
+## 2026-12-29: Made for the office
+
+**What:** the online registration form was removed. Staff register students at the school.
+**Files:** `RegisterPage.vue`, `FrontDeskPage.vue`, `StudentPage.vue`
+
+## 2026-12-29: First version
+
+**What:** intakes, registration, level test, and payments for new and old students.
+**Learn:** a payment **copies** the fee instead of pointing to it. If the fee changes next year,
+old receipts still show what the student really paid.

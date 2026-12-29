@@ -1,0 +1,10 @@
+# Runs the backup every night. If the server was off, it runs at the next start.
+[Unit]
+Description=Back up the COERR database every night
+
+[Timer]
+OnCalendar=*-*-* 22:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

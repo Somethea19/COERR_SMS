@@ -1,0 +1,22 @@
+# Runs Django with Gunicorn, and starts it again after a crash or a restart of the server.
+[Unit]
+Description=COERR school system
+After=network.target mysql.service
+Wants=mysql.service
+
+[Service]
+# One worker, because the login limit is counted in its memory. More workers would each count alone.
+# Eight threads answer eight people at the same moment, which is enough for the office.
+User=coerr
+Group=coerr
+WorkingDirectory=/srv/coerr/backend
+ExecStart=/srv/coerr/backend/.venv/bin/gunicorn config.wsgi --bind 127.0.0.1:8000 --workers 1 --threads 8 --access-logfile -
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target
