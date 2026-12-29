@@ -42,6 +42,27 @@ Use two terminals.
 
 Open http://localhost:5173 and log in with your staff account.
 
+## Let staff practise on their own device
+
+For devices on the **same Wi-Fi** as your computer, and only with made-up students.
+You do not need the two terminals above for this.
+
+    cd d:\COERR_Demo
+    powershell -ExecutionPolicy Bypass -File .\share-wifi.ps1
+
+It shows an address such as `http://192.168.1.5:4173`. Staff open it in their browser and log in with
+their own account. Keep the window open, and don't let the computer sleep. `Ctrl + C` stops sharing.
+
+If it does not open on the other device:
+
+- Is it on the same Wi-Fi? A guest Wi-Fi often does not let devices see each other.
+- Did they write `http://` and the `:4173`?
+- Did Windows ask about Node.js and the firewall? Choose **Allow**.
+- Run the script again. The address can change on another day.
+
+This is not for real work: the connection has no `https`, and it works only while your computer is on.
+For real work, use the online server in [DEPLOY.md](DEPLOY.md).
+
 ## Each six-month intake
 
 1. **Setup**: add levels, and the new and old student fee for each building.

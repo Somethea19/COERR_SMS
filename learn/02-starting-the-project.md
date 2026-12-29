@@ -80,6 +80,7 @@ COERR_Demo/
     package.json           list of the JavaScript packages we use
   deploy/                  files for the online server
   learn/                   these lessons
+  share-wifi.ps1           lets devices on the same Wi-Fi practise
 ```
 
 ## What is a package?

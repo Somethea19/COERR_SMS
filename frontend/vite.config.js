@@ -9,4 +9,10 @@ export default defineConfig({
     strictPort: true, // Django only trusts this address
     proxy: { '/api': { target: 'http://127.0.0.1:8000', changeOrigin: false } },
   },
+  // Used only by share-wifi.ps1, to let other devices on the same Wi-Fi practise.
+  preview: {
+    port: 4173,
+    strictPort: true,
+    proxy: { '/api': { target: 'http://127.0.0.1:8001', changeOrigin: false } },
+  },
 })

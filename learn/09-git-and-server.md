@@ -40,6 +40,10 @@ a computer that is always on and that everyone can reach.
 | `DEBUG` | `1`: shows full errors, to help you | `0`: hides them, because they help attackers |
 | Data | Demo students | Real students |
 
+There is also a step in the middle, only for practice: `share-wifi.ps1` lets devices on **your Wi-Fi** open the
+system. It uses an address such as `http://192.168.1.5:4173`. It stops when your computer is off, and it has no
+`https`, so it is not for real students.
+
 ## Words about servers
 
 | Word | Meaning |

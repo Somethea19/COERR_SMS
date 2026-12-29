@@ -3,6 +3,19 @@
 Newest first. Each part says what changed, why, which files, and one idea to learn.
 To see the exact lines of a change, use Git: `git log` shows the list, `git show` shows the last one.
 
+## 2026-12-29: Staff can practise on their own device
+
+**What:** one command shares the system with devices on the same Wi-Fi.
+**Why:** staff should try it on their own computer or phone before the school starts using it.
+**Files:** `share-wifi.ps1` (new), `preview` in `frontend/vite.config.js`, `README.md`
+**Learn:** `localhost` means "this computer", so another device can't use it. It needs your computer's own
+address on the Wi-Fi, such as `192.168.1.5`. Addresses that start with `192.168.` work only inside one
+Wi-Fi, so C2 and C3 can't open it from their buildings. That is why the school needs an online server.
+
+## 2026-12-29: Lessons from zero
+
+**What:** the `learn/` folder, with 10 lessons and a word list.
+
 ## 2026-12-29: Login limit fixed
 
 **What:** after 10 login tries in a minute, the next ones must wait. This now covers `/admin/` too.
