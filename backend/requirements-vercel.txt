@@ -1,0 +1,11 @@
+# Packages for Vercel only. Your computer and the school server use requirements.txt.
+# Keep the versions of the shared packages the same as in requirements.txt.
+asgiref==3.14.0
+Django==6.1.4
+djangorestframework==3.18.3
+sqlparse==0.6.1
+tzdata==2026.6
+# Vercel cannot install mysqlclient, so PyMySQL talks to the database there.
+PyMySQL==1.2.4
+# Teaches Django to use TiDB Cloud, an online database that works like MySQL.
+django-tidb==6.1.0

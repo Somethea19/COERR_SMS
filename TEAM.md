@@ -46,7 +46,7 @@ login) and step 4 (made-up students). After that, "Start it" shows how to open t
     git push -u origin add-teacher-address
 
 **Ask for a check.** Open the project on GitHub and choose **Compare & pull request**. Another person reads it,
-then chooses **Merge pull request**. Now it is in `main`, and everyone gets it with `git pull`.
+then chooses **Merge pull request** (with **Create a merge commit**, see [VERCEL.md](VERCEL.md)). Now it is in `main`, and everyone gets it with `git pull`.
 
 ## 4. After you pull other people's changes
 

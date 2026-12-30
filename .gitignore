@@ -8,3 +8,4 @@ dist/
 *.xls
 *.csv
 staticfiles/
+.vercel/

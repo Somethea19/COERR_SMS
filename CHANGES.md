@@ -3,6 +3,17 @@
 Newest first. Each part says what changed, why, which files, and one idea to learn.
 To see the exact lines of a change, use Git: `git log` shows the list, `git show` shows the last one.
 
+## 2026-12-30: A test website on Vercel
+
+**What:** the project can run on Vercel, with an online database at TiDB Cloud.
+**Why:** friends and the team can test it from anywhere, when no one's computer is on.
+**Files:** `VERCEL.md`, `vercel.json`, `backend/config/vercel.py`, `backend/vercel_build.py`,
+`backend/requirements-vercel.txt`, `backend/.python-version` (all new), and the end of `backend/config/settings.py`
+**New packages, only on Vercel:** PyMySQL talks to the database, because Vercel cannot install `mysqlclient`.
+django-tidb teaches Django about TiDB.
+**Learn:** "works like MySQL" does not mean "the same". TiDB makes search care about capital letters, so `sokha`
+did not find `Sokha`. Two tests found this. `COLLATE` in `vercel_build.py` fixes it. Run the tests on the database you will use.
+
 ## 2026-12-30: Working as a team
 
 **What:** a guide for inviting people, setting up a new computer, and sharing changes safely.

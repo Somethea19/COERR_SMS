@@ -122,3 +122,12 @@ REST_FRAMEWORK = {
 
 # Change the money in .env, for example CURRENCY=KHR.
 CURRENCY = os.environ.get('CURRENCY', 'USD')
+
+# On Vercel, the test website, a few settings are different.
+if os.environ.get('VERCEL'):
+    from . import vercel
+
+    ALLOWED_HOSTS += vercel.hosts()
+    CSRF_TRUSTED_ORIGINS += [f'https://{host}' for host in vercel.hosts()]
+    DATABASES['default'] = vercel.database(DATABASES['default'])
+    CACHES = vercel.CACHES
