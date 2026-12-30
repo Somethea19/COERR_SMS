@@ -314,6 +314,7 @@ If the page needs a new table (for example attendance), you also need:
 5. When it works, save it: `git add .` then `git commit -m "Add teacher address"`.
 
 If you changed a rule on purpose, its test will fail. Change the test in `backend/school/tests.py` to the new rule.
+Then change the rule in [BUSINESS_RULES.md](BUSINESS_RULES.md) too.
 
 ## 9. When something goes wrong
 

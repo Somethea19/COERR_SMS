@@ -3,6 +3,13 @@
 Newest first. Each part says what changed, why, which files, and one idea to learn.
 To see the exact lines of a change, use Git: `git log` shows the list, `git show` shows the last one.
 
+## 2026-12-30: Business rules
+
+**What:** one document with every rule of the school, and which ones the system checks.
+**Files:** `BUSINESS_RULES.md` (new), `README.md`, `GUIDE.md`
+**Learn:** a **business rule** says how the school works, not how the code works. "A student pays before joining a
+class" is a business rule. Write it in normal words, so the boss can say if it is right.
+
 ## 2026-12-30: Whole project checked
 
 **What:** problems found by reading all the code and opening every page.

@@ -3,6 +3,7 @@
 The office system: students, level tests, payments, classes, teachers and salaries. Students register at the school.
 Django and MySQL in `backend/`, Vue in `frontend/`.
 
+To see how the school works and what the system allows, read [BUSINESS_RULES.md](BUSINESS_RULES.md).
 To change a feature or add something, read [GUIDE.md](GUIDE.md).
 To put the system on the school's online server, read [DEPLOY.md](DEPLOY.md).
 To put a test website on Vercel for friends and the team, read [VERCEL.md](VERCEL.md).
