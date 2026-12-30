@@ -81,6 +81,7 @@ COERR_Demo/
   deploy/                  files for the online server
   learn/                   these lessons
   share-wifi.ps1           lets devices on the same Wi-Fi practise
+  share-online.ps1         lets a friend in another place practise
 ```
 
 ## What is a package?

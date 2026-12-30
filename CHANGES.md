@@ -3,6 +3,16 @@
 Newest first. Each part says what changed, why, which files, and one idea to learn.
 To see the exact lines of a change, use Git: `git log` shows the list, `git show` shows the last one.
 
+## 2026-12-30: A friend in another place can try it
+
+**What:** one command makes a temporary `https` link to a practice copy of the system.
+**Why:** the Wi-Fi script works only inside one Wi-Fi.
+**Files:** `share-online.ps1` (new), `preview` in `frontend/vite.config.js`, `README.md`, `GUIDE.md`
+**New tool:** `cloudflared`, a free program from Cloudflare. It is installed on the computer, not in the project.
+**Learn:** this is called a **tunnel**. Your computer calls Cloudflare first, and visitors come back through that
+call, so you don't open your router. The practice copy has its own database, `coerr_demo`. Sharing a copy is
+safer than sharing the real thing.
+
 ## 2026-12-29: Staff can practise on their own device
 
 **What:** one command shares the system with devices on the same Wi-Fi.

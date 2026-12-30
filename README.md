@@ -63,6 +63,28 @@ If it does not open on the other device:
 This is not for real work: the connection has no `https`, and it works only while your computer is on.
 For real work, use the online server in [DEPLOY.md](DEPLOY.md).
 
+## Let a friend in another place try it
+
+This makes a temporary `https` link. It uses its own database, `coerr_demo`, with made-up students,
+so your friend cannot change your normal data. Never put real students in it.
+
+On a new computer, install the tunnel program once:
+
+    winget install --id Cloudflare.cloudflared
+
+Then, each time:
+
+    cd d:\COERR_Demo
+    powershell -ExecutionPolicy Bypass -File .\share-online.ps1
+
+- The first time, it asks you to make a login for your friend. Use a new, strong password, not your own.
+- Wait for the green link. Send the link and the password in separate messages.
+- Keep the window open, and don't let the computer sleep. `Ctrl + C` stops sharing.
+- The link is different every time. Anyone who has it can see the login page, so stop when your friend finishes.
+- If it says the link does not work, Cloudflare has a problem or is slow. Try again later.
+
+This is only for a short try. For real work, use the online server in [DEPLOY.md](DEPLOY.md).
+
 ## Each six-month intake
 
 1. **Setup**: add levels, and the new and old student fee for each building.

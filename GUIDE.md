@@ -104,6 +104,7 @@ The data copy has students' private details. Keep it somewhere safe, and do not 
 | Login limit (tries a minute) | `DEFAULT_THROTTLE_RATES` in `backend/config/settings.py` |
 | The online server | the `deploy/` folder |
 | Practice on other devices in the same Wi-Fi | `share-wifi.ps1`, and `preview` in `frontend/vite.config.js` |
+| Practice for a friend in another place | `share-online.ps1`, and `preview` in `frontend/vite.config.js` |
 
 Every file starts with a comment that says what it does.
 
