@@ -27,6 +27,8 @@ class EnrollmentAdmin(admin.ModelAdmin):
 @admin.register(Payment)
 class PaymentAdmin(admin.ModelAdmin):
     list_display = ['receipt_no', 'enrollment', 'tuition', 'book', 'paid_at', 'received_by']
+    list_select_related = ['enrollment__student', 'enrollment__intake', 'received_by']
+    search_fields = ['enrollment__student__full_name', 'enrollment__student__phone']
     raw_id_fields = ['enrollment']
 
 

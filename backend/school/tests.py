@@ -288,6 +288,36 @@ class SchoolTests(APITestCase):
         first.refresh_from_db()
         self.assertEqual((first.level, first.school_class), (level, None))
 
+    def test_changing_building_leaves_the_class(self):
+        # An admin deletes a payment made in the wrong building. Then the office changes the building.
+        enrollment = self.enroll(self.now, paid=True)
+        url = f'/api/enrollments/{enrollment.pk}/'
+        self.client.patch(url, {'school_class': self.new_class().data['id']}, format='json')
+        Payment.objects.all().delete()
+        response = self.client.patch(url, {'building': self.other_building.pk}, format='json')
+        self.assertEqual((response.status_code, response.data['school_class']), (200, None))
+
+    def test_class_limit_cannot_be_less_than_its_students(self):
+        made = self.new_class().data['id']
+        for name in ('A', 'B'):
+            enrollment = self.enroll(self.now, paid=True, name=name)
+            self.client.patch(f'/api/enrollments/{enrollment.pk}/', {'school_class': made}, format='json')
+        url = f'/api/classes/{made}/'
+        response = self.client.patch(url, {'max_students': 1}, format='json')
+        self.assertEqual((response.status_code, list(response.data)), (400, ['max_students']))
+        self.assertEqual(self.client.patch(url, {'max_students': 2}, format='json').status_code, 200)
+
+    def test_search_ignores_spaces_in_phone_and_name(self):
+        self.register()
+        for text in ('012345678', '012 345 678', '012-345', 'sok  dara'):
+            found = self.client.get('/api/students/', {'intake': self.now.pk, 'search': text}).data
+            self.assertEqual([s['full_name'] for s in found], ['Sok Dara'], text)
+        found = self.client.get('/api/students/', {'intake': self.now.pk, 'search': '-'}).data
+        self.assertEqual(found, [])
+
+    def test_logout_works_after_the_login_has_ended(self):
+        self.assertEqual(self.public.post('/api/auth/logout/').status_code, 204)
+
     def test_only_boss_sees_salaries(self):
         teacher = Teacher.objects.create(full_name='T', phone='012000000', monthly_salary=300)
         self.assertNotIn('monthly_salary', self.client.get('/api/teachers/').data[0])

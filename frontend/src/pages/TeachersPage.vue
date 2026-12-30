@@ -29,8 +29,9 @@ watch(() => school.intakeId, async (intake) => {
 
 const rows = computed(() => {
   const text = search.value.trim().toLowerCase()
+  const phone = text.replace(/[\s().-]/g, '') // phones are saved without spaces and dashes
   return school.teachers
-    .filter((t) => (showLeft.value || t.is_active) && (t.full_name.toLowerCase().includes(text) || t.phone.includes(text)))
+    .filter((t) => (showLeft.value || t.is_active) && (t.full_name.toLowerCase().includes(text) || (phone && t.phone.includes(phone))))
     .map((t) => ({ ...t, classes: classes.value.filter((c) => c.teacher === t.id) }))
 })
 

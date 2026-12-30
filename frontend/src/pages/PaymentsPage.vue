@@ -64,6 +64,7 @@ async function open(student, enrollment) {
 
 async function pay() {
   const t = target.value
+  const total = feeTotal(fee.value) // the amount the cashier sees now
   busy.value = true
   error.value = ''
   try {
@@ -73,7 +74,7 @@ async function pay() {
     } else if (t.building !== t.enrollment.building || t.level !== t.enrollment.level) {
       t.enrollment = await api(`enrollments/${t.enrollment.id}`, { method: 'PATCH', body })
     }
-    receipt.value = await api(`enrollments/${t.enrollment.id}/pay`, { method: 'POST', body: { total: feeTotal(fee.value) } })
+    receipt.value = await api(`enrollments/${t.enrollment.id}/pay`, { method: 'POST', body: { total } })
   } catch (e) {
     error.value = e.message
   }

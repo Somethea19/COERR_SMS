@@ -3,6 +3,24 @@
 Newest first. Each part says what changed, why, which files, and one idea to learn.
 To see the exact lines of a change, use Git: `git log` shows the list, `git show` shows the last one.
 
+## 2026-12-30: Whole project checked
+
+**What:** problems found by reading all the code and opening every page.
+
+| Problem | Now | File |
+|---|---|---|
+| Searching `012 345 678` found nobody, so staff could register the same student twice | Spaces and dashes do not matter | `views.py`, `serializers.py`, `TeachersPage.vue` |
+| After an admin deleted a wrong payment, a student moved to another building stayed in the old building's class | They leave the class | `serializers.py` |
+| After the login ended by itself, **Log out** showed an error and did nothing | It opens the login page | `views.py`, `main.js` |
+| A class with 10 students could get a limit of 5 | Refused, with a message | `serializers.py` |
+| One wrong click removed a level or a class | It asks first | `SetupPage.vue`, `ClassPage.vue` |
+| A refused level name stayed in the box | The old name comes back | `SetupPage.vue` |
+| Closing the payment box while it was saving could stop the payment halfway | The payment finishes | `PaymentsPage.vue` |
+| The class page and the intake at the top could be different | They stay the same | `ClassPage.vue` |
+
+**Also:** payments in `/admin/` can be searched by student name or phone.
+**Learn:** write a test that fails **before** you fix a problem. It proves the problem is real, and that your fix works.
+
 ## 2026-12-30: A test website on Vercel
 
 **What:** the project can run on Vercel, with an online database at TiDB Cloud.

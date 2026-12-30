@@ -104,7 +104,7 @@ show only that building. Each computer remembers its choice, and any staff membe
 When any student comes in, search for them on **Front desk** to see their next step.
 
 Add staff accounts and correct mistakes, such as a wrong payment or salary, at
-http://127.0.0.1:8000/admin/.
+http://127.0.0.1:8000/admin/. To find a payment there, search the student's name or phone.
 
 - Office staff: tick "Staff status" only. They do not see salaries.
 - Boss and admin: tick "Staff status" and "Superuser status". They see everything.

@@ -74,6 +74,11 @@ class IntakeSerializer(serializers.ModelSerializer):
         return attrs
 
 
+def clean_phone(text):
+    """Phones are saved without spaces and dashes. Search uses this too, so '012 345' finds '012345678'."""
+    return re.sub(r'[\s().-]', '', text)
+
+
 class PersonRules:
     """Checks shared by student and teacher details."""
 
@@ -87,7 +92,7 @@ class PersonRules:
 
     # Phone: spaces and dashes are removed, then 8 to 15 digits are needed.
     def validate_phone(self, value):
-        cleaned = re.sub(r'[\s().-]', '', value)
+        cleaned = clean_phone(value)
         if not re.fullmatch(r'\+?[0-9]{8,15}', cleaned):
             raise serializers.ValidationError('Enter a phone number with 8 to 15 digits.')
         return cleaned
@@ -129,8 +134,10 @@ class EnrollmentSerializer(serializers.ModelSerializer):
                 raise serializers.ValidationError({'level': 'A student who has paid must keep a level.'})
         if self.instance:
             level = attrs.get('level', self.instance.level)
-            if level != self.instance.level and 'school_class' not in attrs:
-                attrs['school_class'] = None  # the old class is for another level
+            building = attrs.get('building', self.instance.building)
+            moved = (level, building) != (self.instance.level, self.instance.building)
+            if moved and 'school_class' not in attrs:
+                attrs['school_class'] = None  # the old class is for another level or building
             if attrs.get('school_class'):
                 self.check_class(attrs['school_class'], level)
         return attrs
@@ -194,7 +201,11 @@ class SchoolClassSerializer(serializers.ModelSerializer):
         def value(name):
             return attrs[name] if name in attrs else getattr(self.instance, name, None)
 
-        if self.instance and self.instance.enrollments.exists():
+        students = self.instance.enrollments.count() if self.instance else 0
+        limit = value('max_students')
+        if limit and limit < students:
+            raise serializers.ValidationError({'max_students': f'This class already has {students} students.'})
+        if students:
             for name in ('intake', 'building', 'level'):
                 if value(name) != getattr(self.instance, name):
                     raise serializers.ValidationError(

@@ -52,9 +52,14 @@ const addLevel = () => run(`${newLevel.value} added.`, async () => {
   await api('levels', { method: 'POST', body: { name: newLevel.value, order } })
   newLevel.value = ''
 })
-const renameLevel = (level, name) => name.trim() && name !== level.name
-  && run('Level renamed.', () => api(`levels/${level.id}`, { method: 'PATCH', body: { name } }))
-const removeLevel = (level) => run(`${level.name} removed.`, () => api(`levels/${level.id}`, { method: 'DELETE' }))
+async function renameLevel(level, input) {
+  const name = input.value.trim()
+  if (name && name !== level.name) {
+    await run('Level renamed.', () => api(`levels/${level.id}`, { method: 'PATCH', body: { name } }))
+  }
+  input.value = school.levelName(level.id) // shows the old name again if the new one was refused
+}
+const removeLevel = (level) => confirm(`Remove the level ${level.name}?`) && run(`${level.name} removed.`, () => api(`levels/${level.id}`, { method: 'DELETE' }))
 </script>
 
 <template>
@@ -86,7 +91,7 @@ const removeLevel = (level) => run(`${level.name} removed.`, () => api(`levels/$
       <p class="mb-3 text-quiet">The same for all buildings.</p>
       <ol v-if="school.levels.length" class="mb-3 space-y-2">
         <li v-for="level in school.levels" :key="level.id" class="flex gap-2">
-          <input :value="level.name" class="field" maxlength="100" :aria-label="`Name of ${level.name}`" @change="renameLevel(level, $event.target.value)" />
+          <input :value="level.name" class="field" maxlength="100" :aria-label="`Name of ${level.name}`" @change="renameLevel(level, $event.target)" />
           <button class="btn-plain" :aria-label="`Remove ${level.name}`" @click="removeLevel(level)">Remove</button>
         </li>
       </ol>

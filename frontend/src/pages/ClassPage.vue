@@ -21,15 +21,16 @@ async function load() {
   try {
     item.value = await api(`classes/${id}`)
     school.chooseBuilding(item.value.building)
+    school.intakeId = item.value.intake
   } catch (e) {
     error.value = e.message
   }
 }
 load()
 
-// Choosing another building leaves this class.
-watch(() => school.buildingId, (building) => {
-  if (item.value && building !== item.value.building) router.push({ name: 'classes' })
+// Choosing another building or intake leaves this class.
+watch(() => [school.buildingId, school.intakeId], ([building, intake]) => {
+  if (item.value && (building !== item.value.building || intake !== item.value.intake)) router.push({ name: 'classes' })
 })
 
 const inside = useEnrollments(() => ({ intake: item.value?.intake, school_class: id }))
@@ -52,6 +53,7 @@ async function place(row, school_class) {
   await Promise.all([load(), inside.reload(), outside.reload()])
 }
 async function remove() {
+  if (!confirm('Delete this class?')) return
   if (await run(() => api(`classes/${id}`, { method: 'DELETE' }))) router.push({ name: 'classes' })
 }
 </script>

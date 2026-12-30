@@ -29,7 +29,7 @@ from .models import (
 from .serializers import (
     BuildingSerializer, EnrollmentSerializer, FeeSerializer, IntakeSerializer, LevelSerializer,
     RegistrationSerializer, ReturningEnrollmentSerializer, SalarySerializer, SchoolClassSerializer,
-    StudentSerializer, TeacherSerializer, returning_students,
+    StudentSerializer, TeacherSerializer, clean_phone, returning_students,
 )
 
 
@@ -85,6 +85,8 @@ def admin_login(request, extra_context=None):
 
 
 class LogoutView(APIView):
+    permission_classes = [AllowAny]  # so Log out also works when the login has already ended
+
     def post(self, request):
         logout(request)
         return Response(status=status.HTTP_204_NO_CONTENT)
@@ -262,7 +264,10 @@ class ReturningStudentsView(APIView):
 
 # Search by name, phone or student number. Used by every student search.
 def student_search(text, prefix='student__'):
-    query = Q(**{f'{prefix}full_name__icontains': text}) | Q(**{f'{prefix}phone__contains': text})
+    text = ' '.join(text.split())  # names are saved with single spaces
+    query = Q(**{f'{prefix}full_name__icontains': text})
+    if phone := clean_phone(text):
+        query |= Q(**{f'{prefix}phone__contains': phone})
     code = text.upper().removeprefix('C')
     if code.isascii() and code.isdigit() and len(code) < 12:
         query |= Q(**{f'{prefix}id': int(code)})
