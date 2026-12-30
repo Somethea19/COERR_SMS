@@ -5,8 +5,9 @@ Git shares **code only**. Students and payments in one person's MySQL are not sh
 
 ## 1. Invite people (project owner, once)
 
-The project on GitHub is private. Open it on GitHub, then **Settings > Collaborators > Add people**, and add
-each GitHub username. They must accept the invitation. They can change the code, so add only your team.
+The project on GitHub is public. Anyone can read and clone it, but only invited people can push changes to it.
+To invite someone, open it on GitHub, then **Settings > Collaborators > Add people**, and add their GitHub
+username. They must accept the invitation. They can change the code, so add only your team.
 
 ## 2. Set up your computer (each new person, once)
 
@@ -64,7 +65,7 @@ If they changed packages or tables, your copy needs them too. It is safe to run 
 - Tell the others what you are working on, so two people don't change the same file.
 - Pull often, and keep each change small.
 - Only one person at a time changes `backend/school/models.py`. Commit the new file in `migrations/` with it.
-- Never put `.env`, passwords or real student data on GitHub.
+- Never put `.env`, passwords or real student data on GitHub. The project is public, so everyone could see them.
 - Ask the team before you add a new package.
 
 ## 6. If Git says "conflict"

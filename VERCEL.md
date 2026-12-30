@@ -23,7 +23,8 @@ You do not need to create tables. The first deploy does that.
 
 1. Log in at https://vercel.com with the **GitHub account that owns the project**. Choose the free Hobby plan.
 2. Choose **Add New > Project** and import `COERR_SMS`.
-3. Leave **Root Directory** as it is (the top folder). `vercel.json` has the other settings.
+3. Look at **Root Directory**. It must be the top folder (empty, or `./`). If Vercel chose `backend` or `frontend`,
+   change it. `vercel.json` is in the top folder and has the other settings.
 4. Before you press Deploy, add these **Environment Variables**:
 
 | Name | Value |
@@ -67,6 +68,7 @@ Open the project on Vercel, then **Deployments**, then the newest one, and read 
 
 | Message | What to do |
 |---|---|
+| `Failed to build mysqlclient` | **Root Directory** is wrong. In **Settings > Build and Deployment**, make it empty and save. Then deploy again |
 | `SECRET_KEY is missing` | Add it in **Settings > Environment Variables**, then deploy again |
 | `Add ADMIN_USERNAME and ADMIN_PASSWORD` | Add both, then deploy again |
 | `Access denied` | Check `DB_USER` (with the part before the dot) and `DB_PASSWORD` |
