@@ -3,6 +3,14 @@
 Newest first. Each part says what changed, why, which files, and one idea to learn.
 To see the exact lines of a change, use Git: `git log` shows the list, `git show` shows the last one.
 
+## 2026-12-30: Working as a team
+
+**What:** a guide for inviting people, setting up a new computer, and sharing changes safely.
+**Why:** more than one person will change the code.
+**Files:** `TEAM.md` (new), `README.md`
+**Learn:** `npm install` can change `package-lock.json`, but `npm ci` installs exactly what the file says.
+In a team, use `npm ci`, so everyone has the same packages.
+
 ## 2026-12-30: A friend in another place can try it
 
 **What:** one command makes a temporary `https` link to a practice copy of the system.

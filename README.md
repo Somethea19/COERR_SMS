@@ -5,6 +5,7 @@ Django and MySQL in `backend/`, Vue in `frontend/`.
 
 To change a feature or add something, read [GUIDE.md](GUIDE.md).
 To put the system on the school's online server, read [DEPLOY.md](DEPLOY.md).
+To work on the code with other people, read [TEAM.md](TEAM.md).
 To see what changed and learn from it, read [CHANGES.md](CHANGES.md).
 
 ## First-time setup
